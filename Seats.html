@@ -1,0 +1,547 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ZineHub - Seat Booking</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    background: #1D1D25;
+    color: #F5F2EC;
+    font-family: Georgia, serif;
+}
+
+/* Navigation bar */
+.navbar {
+    height: 70px;
+    background: #0B0B0F;
+    display: flex;
+    align-items: center;
+    padding: 0 24px;
+    gap: 35px;
+}
+
+.logo {
+    font-size: 36px;
+    font-weight: bold;
+    color: #F5F2EC;
+}
+
+.nav-links {
+    display: flex;
+    gap: 22px;
+}
+
+.nav-links a {
+    color: #F5F2EC;
+    text-decoration: none;
+    font-size: 20px;
+    font-weight: bold;
+}
+
+.nav-right {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.nav-icon {
+    background: #F5F2EC;
+    color: #0B0B0F;
+    border: 2px solid #777;
+    border-radius: 30px;
+    padding: 9px 14px;
+    font-size: 17px;
+}
+
+/* Page heading */
+.page-title {
+    font-size: 34px;
+    margin: 25px 24px 10px;
+}
+
+.movie-details {
+    margin: 0 24px;
+    color: #BDBDC5;
+    font-family: Arial, sans-serif;
+    font-size: 15px;
+}
+
+/* Main layout */
+.booking-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 300px;
+    gap: 30px;
+    padding: 30px 24px;
+    align-items: start;
+}
+
+.seat-panel {
+    background: #17171E;
+    border-radius: 12px;
+    padding: 28px 15px;
+    min-width: 0;
+}
+
+.section-title {
+    text-align: center;
+    font-size: 23px;
+    margin-bottom: 30px;
+}
+
+/* Cinema screen */
+.screen-container {
+    max-width: 600px;
+    margin: 0 auto 45px;
+    perspective: 500px;
+}
+
+.screen {
+    height: 45px;
+    border-top: 5px solid whitesmoke;
+    border-radius: 50% 50% 0 0;
+    transform: rotateX(-10deg);
+    box-shadow: 0 -8px 25px grey;
+    text-align: center;
+    padding-top: 12px;
+    font: 12px Arial, sans-serif;
+    letter-spacing: 5px;
+    color: #AAA;
+}
+
+/* Seat rows */
+.seat-map {
+    width: fit-content;
+    max-width: 100%;
+    margin: auto;
+}
+
+.seat-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 12px;
+}
+
+.row-letter {
+    width: 20px;
+    text-align: center;
+    color: gainsboro;
+    font-weight: bold;
+}
+
+.seat-group {
+    display: flex;
+    gap: 7px;
+}
+
+.seat {
+    width: 35px;
+    height: 32px;
+    border: 1px solid gray;
+    background: #0B0B0F;
+    color: #F5F2EC;
+    border-radius: 7px 7px 3px 3px;
+    cursor: pointer;
+    font-size: 13px;
+    transition: 0.2s;
+}
+
+.seat:hover:not(:disabled) {
+    background: #756020;
+}
+
+.seat.selected {
+    background: #D4AF37;
+    color: #0B0B0F;
+}
+
+.seat:disabled {
+    background: #494951;
+    border-color: #494951;
+    color: #999;
+    cursor: not-allowed;
+}
+
+.seat.aisle {
+    margin-left: 18px;
+}
+
+/* Seat status */
+.legend {
+    display: flex;
+    justify-content: center;
+    gap: 22px;
+    flex-wrap: wrap;
+    margin-top: 35px;
+    font: 13px Arial, sans-serif;
+    color: #CCC;
+}
+
+.legend-item {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.legend-color {
+    width: 16px;
+    height: 16px;
+    border-radius: 4px;
+}
+
+.available { background: #0B0B0F; border: 1px solid gray; }
+.chosen { background: #D4AF37; }
+.taken { background: #494951; }
+
+/* Booking summary */
+.summary {
+    background: #0B0B0F;
+    padding: 25px;
+    border-radius: 12px;
+    border: 1px solid #34343D;
+}
+
+.summary h2 {
+    font-size: 23px;
+    color: #cdad43;
+    margin-bottom: 24px;
+}
+
+.summary p {
+    font: 14px Arial, sans-serif;
+    color: #BDBDC5;
+    margin-bottom: 18px;
+}
+
+.summary strong {
+    color: #F5F2EC;
+}
+
+.summary-line {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 18px;
+    font: 14px Arial, sans-serif;
+}
+
+.total {
+    border-top: 1px solid #37373F;
+    padding-top: 18px;
+    font-size: 18px;
+}
+
+.book-btn {
+    width: 100%;
+    border: none;
+    border-radius: 6px;
+    padding: 14px;
+    margin-top: 15px;
+    background: #D4AF37;
+    color: #0B0B0F;
+    font-weight: bold;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+.book-btn:hover {
+    background: #F0CE62;
+}
+
+@media (max-width: 850px) {
+    .booking-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .summary {
+        max-width: none;
+    }
+
+    .navbar {
+        gap: 18px;
+        padding: 0 12px;
+    }
+
+    .logo {
+        font-size: 27px;
+    }
+
+    .nav-links {
+        gap: 12px;
+    }
+
+    .nav-links a {
+        font-size: 15px;
+    }
+
+    .nav-right {
+        gap: 5px;
+    }
+
+    .nav-icon {
+        padding: 7px;
+        font-size: 13px;
+    }
+}
+
+@media (max-width: 480px) {
+    .nav-links {
+        display: none;
+    }
+
+    .page-title {
+        font-size: 27px;
+        margin-left: 15px;
+    }
+
+    .movie-details {
+        margin-left: 15px;
+    }
+
+    .booking-layout {
+        padding: 20px 8px;
+    }
+
+    .seat-panel {
+        padding: 22px 5px;
+        overflow-x: auto;
+    }
+
+    .seat-row {
+        gap: 4px;
+    }
+
+    .seat-group {
+        gap: 3px;
+    }
+
+    .seat {
+        width: 27px;
+        height: 29px;
+        font-size: 11px;
+    }
+
+    .seat.aisle {
+        margin-left: 9px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<!-- Navigation -->
+<nav class="navbar">
+    <div class="logo">ZineHub</div>
+
+    <div class="nav-links">
+        <a href="Home.html">Movies</a>
+        <a href="Cinemas.html">Cinemas</a>
+        <a href="Offers.html">Offers</a>
+    </div>
+
+    <div class="nav-right">
+        <button class="nav-icon" aria-label="Search">⌕</button>
+        <button class="nav-icon">📍 Location</button>
+        <button class="nav-icon">A</button>
+    </div>
+</nav>
+
+<h1 class="page-title">Select Your Seats</h1>
+<!-- <p class="movie-details">
+    Jailer 2 &nbsp; | &nbsp; Tamil &nbsp; | &nbsp; 2D
+    <br><br>
+    Today &nbsp; • &nbsp; 06:30 PM &nbsp; • &nbsp; Screen 01
+</p> -->
+
+<main class="booking-layout">
+
+    <!-- Seat selection -->
+    <section class="seat-panel">
+        <h2 class="section-title">Choose Your Seats</h2>
+
+        <div class="screen-container">
+            <div class="screen">SCREEN THIS WAY</div>
+        </div>
+
+        <div class="seat-map" id="seatMap"></div>
+
+        <div class="legend">
+            <div class="legend-item">
+                <span class="legend-color available"></span>
+                Available
+            </div>
+            <div class="legend-item">
+                <span class="legend-color chosen"></span>
+                Selected
+            </div>
+            <div class="legend-item">
+                <span class="legend-color taken"></span>
+                Occupied
+            </div>
+        </div>
+    </section>
+
+    <!-- Summary -->
+    <aside class="summary">
+        <h2>Booking Summary</h2>
+        <!-- <p>Movie: <strong>Jailer 2</strong></p> -->
+        <p>Showtime: <strong>06:30 PM</strong></p>
+        <p>Class: <strong>Standard</strong></p>
+
+        <div class="summary-line">
+            <span>Selected Seats</span>
+            <strong id="seatNames">None</strong>
+        </div>
+
+        <div class="summary-line">
+            <span>Ticket Count</span>
+            <strong id="count">0</strong>
+        </div>
+
+        <div class="summary-line">
+            <span>Price per seat</span>
+            <strong>₹180</strong>
+        </div>
+
+        <div class="summary-line total">
+            <span>Total</span>
+            <strong id="total">₹0</strong>
+        </div>
+
+        <button class="book-btn" onclick="bookTickets()">
+            Book Tickets
+        </button>
+    </aside>
+
+</main>
+<!-- Why book with ZineHub -->
+    <div style="background-color: #1D1D25; color: #F5F2EC;">
+        <h1 style="margin-left: 20px;">Why book with ZineHub</h1>
+        <div style="display: flex; align-items: start; justify-content:space-evenly;">
+            <div style="padding: 1% 2%;background-color: #0B0B0F;border-radius:4px;">
+                <h2>Secure payments</h2>
+                <div>UPI, cards and net banking through a</div>
+                <div>certified gateway. We never see your</div>
+                <div>card number.</div>
+            </div>
+            <div style="padding: 1.7% 2%;background-color: #0B0B0F;border-radius: 4px;">
+                <h2>Instant confirmation</h2>
+                <div>Your ticket and QR arrive the moment</div>
+                <div>the bank confirms, by SMS and email.</div>
+            </div>
+            <div style="padding:1.7% 2%;background-color: #0B0B0F;border-radius: 4px;">
+                <h2>Easy cancellation</h2>
+                <div>Cancel up to 4 hours before the show</div>
+                <div>and see your refund before you confirm.</div>
+            </div>
+            <div style="padding: 1.7% 2%;background-color: #0B0B0F;border-radius: 4px;">
+                <h2>Trusted cinemas</h2>
+                <div>Every cinema is verified, and seat maps</div>
+                <div>come straight from the screen layout.</div>
+            </div>
+        </div>
+    </div>
+    <!-- footer -->
+    <div style="background-color: #0B0B0F; color: #F5F2EC; text-align: center;margin-top: 30px; padding: 20px;">
+        <p>&copy; 2026 Movie Streaming. All rights reserved.</p>
+
+
+<script>
+const rows = ["A", "B", "C", "D", "E", "F", "G", "H"];
+const price = 180;
+const occupied = ["A3", "A4", "B6", "C2", "D7", "E4", "F5"];
+const selected = [];
+
+const seatMap = document.getElementById("seatMap");
+
+rows.forEach(row => {
+    const rowDiv = document.createElement("div");
+    rowDiv.className = "seat-row";
+
+    const left = document.createElement("span");
+    left.className = "row-letter";
+    left.textContent = row;
+    rowDiv.appendChild(left);
+
+    const group = document.createElement("div");
+    group.className = "seat-group";
+
+    for (let i = 1; i <= 8; i++) {
+        const id = row + i;
+        const btn = document.createElement("button");
+
+        btn.className = "seat";
+        btn.textContent = i;
+        btn.setAttribute("aria-label", "Seat " + id);
+
+        if (i === 5) btn.classList.add("aisle");
+
+        if (occupied.includes(id)) {
+            btn.disabled = true;
+        } else {
+            btn.onclick = () => {
+                const index = selected.indexOf(id);
+
+                if (index === -1) {
+                    selected.push(id);
+                    btn.classList.add("selected");
+                } else {
+                    selected.splice(index, 1);
+                    btn.classList.remove("selected");
+                }
+
+                updateSummary();
+            };
+        }
+
+        group.appendChild(btn);
+    }
+
+    rowDiv.appendChild(group);
+
+    const right = document.createElement("span");
+    right.className = "row-letter";
+    right.textContent = row;
+    rowDiv.appendChild(right);
+
+    seatMap.appendChild(rowDiv);
+});
+
+function updateSummary() {
+    selected.sort();
+
+    document.getElementById("seatNames").textContent =
+        selected.length ? selected.join(", ") : "None";
+
+    document.getElementById("count").textContent = selected.length;
+    document.getElementById("total").textContent =
+        "₹" + selected.length * price;
+}
+
+function bookTickets() {
+    if (selected.length === 0) {
+        alert("Please select your seats first.");
+        return;
+    }
+
+    alert(
+        "Selected seats: " + selected.join(", ") +
+        "\nTotal amount: ₹" + selected.length * price +
+        "\n\nDemo only: payment and seat reservation are not connected."
+    );
+}
+</script>
+
+</body>
+</html>
